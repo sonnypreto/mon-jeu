@@ -1,0 +1,72 @@
+// Dossier complet prêt à être mis en ligne
+
+mon-site/
+├── index.html       ← menu principal
+├── runner.html      ← jeu type Subway Surfers
+├── style.css        ← styles du site (optionnel)
+├── joueur.png       ← image du personnage (optionnel)
+├── obstacle.png     ← image des obstacles (optionnel)
+
+// index.html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Mes Jeux</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>🎮 Mes Jeux pour Moi et mes Amis</h1>
+  <nav>
+    <a href="runner.html">🏃 Mon Runner</a>
+  </nav>
+  <section>
+    <h2>Instructions</h2>
+    <p>Utilisez les flèches pour déplacer le personnage et évitez les obstacles !</p>
+  </section>
+</body>
+</html>
+
+// runner.html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Mon Runner</title>
+<style>
+body { margin:0; overflow:hidden; background:#c8e6c9; }
+#game { position:relative; width:600px; height:400px; margin:50px auto; background:#a5d6a7; overflow:hidden; border:2px solid #388e3c; }
+#player { position:absolute; width:50px; height:50px; background:red; bottom:0; left:50px; }
+.obstacle { position:absolute; width:50px; height:50px; background:black; bottom:0; right:0; }
+#score { text-align:center; font-size:20px; }
+</style>
+</head>
+<body>
+<h1 style="text-align:center;">Mon Runner</h1>
+<div id="score">Score: 0</div>
+<div id="game">
+  <div id="player"></div>
+</div>
+<script>
+let player = document.getElementById('player');
+let game = document.getElementById('game');
+let scoreEl = document.getElementById('score');
+let playerPos = 0;
+let score = 0;
+let obstacles = [];
+document.addEventListener('keydown', function(e){ if(e.key === "ArrowUp" && playerPos === 0) jump(); });
+function jump() {
+  let up=true; let jumpHeight=0;
+  let jumpInterval=setInterval(()=>{
+    if(up){ jumpHeight+=5; player.style.bottom=jumpHeight+'px'; if(jumpHeight>=150) up=false; }
+    else{ jumpHeight-=5; player.style.bottom=jumpHeight+'px'; if(jumpHeight<=0){ clearInterval(jumpInterval); playerPos=0; } }
+  },20);
+}
+function createObstacle(){
+  let obs=document.createElement('div'); obs.className='obstacle'; obs.style.right='0px'; game.appendChild(obs); obstacles.push(obs);
+}
+function moveObstacles(){
+  obstacles.forEach((obs,i)=>{
+    let right=parseInt(obs.style.right); obs.style.right=(right+5)+'px';
+    if(right>550 && parseInt(player.style.bottom)<50){ alert('Game Over! Score: '+score); location.reload(); }
+    if(right>600){ game.removeChild(obs); obstacles.splice(i,1); score+=1; scoreEl.textContent='Score: '+score; }
